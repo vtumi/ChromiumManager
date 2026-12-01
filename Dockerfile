@@ -1,4 +1,4 @@
-FROM node:22-alpine AS nodebuilder
+FROM docker.io/library/node:22-alpine AS nodebuilder
 WORKDIR /build
 RUN npm i -g pnpm@latest-10
 COPY src/web/package.json src/web/pnpm-lock.yaml ./
@@ -6,7 +6,7 @@ RUN pnpm install --frozen-lockfile
 COPY src/web/ .
 RUN pnpm build
 
-FROM golang:1.26-alpine AS builder
+FROM docker.io/library/golang:1.26-alpine AS builder
 WORKDIR /build
 COPY src/ .
 COPY --from=nodebuilder /build/dist web/dist
