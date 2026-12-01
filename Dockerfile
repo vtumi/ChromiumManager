@@ -18,6 +18,7 @@ ARG TARGETARCH
 
 ENV TITLE=ChromiumManager
 ENV DATA_DIR=/config/data
+ENV PIXELFLUX_WAYLAND=false
 
 RUN \
   echo "**** install packages ****" && \

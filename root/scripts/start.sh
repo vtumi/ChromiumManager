@@ -13,5 +13,4 @@ if [ ! -f /config/.config/tint2/tint2rc ]; then
 fi
 
 nohup tint2 > /dev/null 2>&1 &
-nohup manager > /dev/null 2>&1 &
-nohup /usr/bin/chrome --app=http://127.0.0.1:10101 > /dev/null 2>&1 &
+nohup /usr/bin/manager > /dev/null 2>&1 &

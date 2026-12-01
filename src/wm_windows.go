@@ -37,14 +37,18 @@ func getWindowPID(hwnd syscall.Handle) uint32 {
 	return pid
 }
 
+func activateWindow(hwnd syscall.Handle) {
+	isMinimized, _, _ := procIsIconic.Call(uintptr(hwnd))
+	if isMinimized != 0 {
+		procShowWindow.Call(uintptr(hwnd), swRestore)
+	}
+	procSetForeground.Call(uintptr(hwnd))
+}
+
 func bringWindowToFront(pid uint32) {
 	cb := syscall.NewCallback(func(hwnd syscall.Handle, _ uintptr) uintptr {
 		if getWindowPID(hwnd) == pid && isMainWindow(hwnd) {
-			isMinimized, _, _ := procIsIconic.Call(uintptr(hwnd))
-			if isMinimized != 0 {
-				procShowWindow.Call(uintptr(hwnd), swRestore)
-			}
-			procSetForeground.Call(uintptr(hwnd))
+			activateWindow(hwnd)
 			return 0
 		}
 		return 1

@@ -3,7 +3,6 @@ package main
 import (
 	"database/sql"
 	"log"
-	"os"
 	"path/filepath"
 )
 
@@ -11,9 +10,6 @@ var db *sql.DB
 
 func initDB() {
 	var err error
-	if err = os.MkdirAll(dataDir, 0755); err != nil {
-		log.Fatalf("[DB] failed to create data directory: %v", err)
-	}
 	db, err = sql.Open("sqlite", filepath.Join(dataDir, "data.db"))
 	if err != nil {
 		log.Fatalf("[DB] failed to open database: %v", err)

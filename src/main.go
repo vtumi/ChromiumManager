@@ -8,12 +8,15 @@ import (
 	"fmt"
 	"io/fs"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
+	"github.com/gofrs/flock"
 	"github.com/sqids/sqids-go"
 	_ "modernc.org/sqlite"
 )
@@ -21,7 +24,8 @@ import (
 //go:embed web/dist
 var webFS embed.FS
 
-const serverAddr = "127.0.0.1:10101"
+const managerUIHost = "127.0.0.1"
+const serverAddr = managerUIHost + ":10101"
 
 var (
 	sq      *sqids.Sqids
@@ -172,6 +176,33 @@ func withMiddleware(next http.Handler) http.Handler {
 }
 
 func main() {
+	attachParentConsole()
+
+	if err := os.MkdirAll(dataDir, 0755); err != nil {
+		log.Fatalf("[Manager] cannot create data directory: %v", err)
+	}
+
+	lock := flock.New(filepath.Join(dataDir, "manager.lock"))
+	locked, err := lock.TryLock()
+	if err != nil {
+		log.Fatalf("[Manager] cannot acquire instance lock: %v", err)
+	}
+	if !locked {
+		if !managerUIAvailable() {
+			log.Fatal("[Manager UI] the running Manager has not made its UI available")
+		}
+		if err := openExistingManagerUI(); err != nil {
+			log.Fatalf("[Manager UI] %v", err)
+		}
+		return
+	}
+	defer lock.Close()
+
+	listener, err := net.Listen("tcp", serverAddr)
+	if err != nil {
+		log.Fatalf("[Server] cannot listen on %s: %v", serverAddr, err)
+	}
+
 	initDB()
 	defer db.Close()
 
@@ -212,17 +243,28 @@ func main() {
 	handler := withMiddleware(mux)
 	server := &http.Server{Addr: serverAddr, Handler: handler}
 
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+	defer signal.Stop(quit)
+
+	uiClosed, closeUI, err := startManagerUI()
+	if err != nil {
+		log.Fatalf("[Manager UI] %v", err)
+	}
 	go func() {
 		log.Printf("[Server] listening on %s", serverAddr)
-		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("[Server] listen error: %v", err)
+		if err := server.Serve(listener); err != nil && err != http.ErrServerClosed {
+			log.Fatalf("[Server] serve error: %v", err)
 		}
 	}()
 
-	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
-	<-quit
-	log.Printf("[Server] shutdown signal received, shutting down...")
+	select {
+	case <-quit:
+		log.Printf("[Server] shutdown signal received")
+	case <-uiClosed:
+		log.Printf("[Manager UI] window closed")
+	}
+	closeUI()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()

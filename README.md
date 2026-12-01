@@ -54,6 +54,10 @@
 
 ## 📦 安装指南
 
+### Windows
+
+Chromium 应用解压到子目录 `bin\chromium`，运行 `manager.exe` 打开管理窗口。
+
 ### Docker Compose
 
 ```yaml
