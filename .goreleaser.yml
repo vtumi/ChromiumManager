@@ -1,0 +1,15 @@
+version: 2
+
+project_name: manager
+
+builds:
+  - dir: src
+    binary: 'manager-{{ .Os }}-{{ .Arch }}'
+    goos: [linux, windows]
+    goarch: [amd64, arm64]
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - '-s -w{{ if eq .Os "windows" }} -H=windowsgui{{ end }}'

@@ -1,17 +1,3 @@
-FROM docker.io/library/node:22-alpine AS nodebuilder
-WORKDIR /build
-RUN npm i -g pnpm@latest-10
-COPY src/web/package.json src/web/pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
-COPY src/web/ .
-RUN pnpm build
-
-FROM docker.io/library/golang:1.26-alpine AS builder
-WORKDIR /build
-COPY src/ .
-COPY --from=nodebuilder /build/dist web/dist
-RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o manager .
-
 FROM ghcr.io/linuxserver/baseimage-selkies:ubuntunoble
 
 ARG TARGETARCH
@@ -37,7 +23,7 @@ RUN mkdir -p /opt/chromium && \
   tar xf /tmp/ungoogled-chromium-*-${TARGETARCH}_linux.tar.gz --strip-components=1 -C /opt/chromium && \
   rm -f /tmp/ungoogled-chromium-*.tar.gz
 
-COPY --from=builder /build/manager /usr/bin/manager
+COPY --chmod=0755 manager-linux-${TARGETARCH} /usr/bin/manager
 
 COPY /root /
 
