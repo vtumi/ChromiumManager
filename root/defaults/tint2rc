@@ -1,0 +1,68 @@
+# Background 1: panel
+rounded = 0
+border_width = 0
+background_color = #141d2a 100
+
+# Background 2: inactive task
+rounded = 0
+border_width = 1
+border_sides = R
+border_color = #3b5068 100
+background_color = #202c3e 100
+background_color_hover = #2a3b53 100
+background_color_pressed = #182335 100
+
+# Background 3: active task
+rounded = 0
+border_width = 1
+border_sides = R
+border_color = #3b5068 100
+background_color = #24476a 100
+background_color_hover = #2c557f 100
+background_color_pressed = #203c59 100
+
+# Background 4: task requesting attention
+rounded = 0
+border_width = 1
+border_sides = R
+border_color = #3b5068 100
+background_color = #523d28 100
+
+panel_position = top center horizontal
+panel_size = 100% 30
+panel_items = T
+panel_monitor = all
+panel_layer = top
+panel_padding = 0 0 0
+panel_background_id = 1
+strut_policy = follow_size
+disable_transparency = 1
+mouse_effects = 1
+wm_menu = 0
+
+taskbar_mode = single_desktop
+taskbar_name = 0
+taskbar_hide_if_empty = 0
+taskbar_distribute_size = 0
+taskbar_padding = 0 0 0
+task_align = left
+task_maximum_size = 150 30
+task_padding = 6 4 5
+task_text = 1
+task_icon = 1
+task_centered = 0
+task_tooltip = 0
+task_thumbnail = 0
+task_font = sans 9
+task_font_color = #d7e3f0 100
+task_active_font_color = #ffffff 100
+task_background_id = 2
+task_active_background_id = 3
+task_urgent_background_id = 4
+task_iconified_background_id = 2
+
+mouse_left = toggle_iconify
+mouse_middle = none
+mouse_right = close
+mouse_scroll_up = toggle
+mouse_scroll_down = iconify
