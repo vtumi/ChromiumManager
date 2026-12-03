@@ -226,6 +226,8 @@
                 <el-option label="2" value="2"></el-option>
                 <el-option label="4" value="4"></el-option>
                 <el-option label="8" value="8"></el-option>
+                <el-option label="16" value="16"></el-option>
+                <el-option label="32" value="32"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
